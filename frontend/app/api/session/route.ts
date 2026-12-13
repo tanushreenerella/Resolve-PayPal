@@ -10,8 +10,9 @@ export async function GET(request: NextRequest) {
   if (account && !account.ok && account.status !== 401) return account;
   const flags = options.ok ? await options.json() : { paypal_enabled: false, paypal_environment: null };
   const data = account?.ok ? await account.json() : { merchant: null };
-  const result = json({ ...data, ...flags });
-  return account?.status === 401 ? changeSession(request, result) : result;
+  // Never clear the cookie here: this reply may describe an older token and arrive after a newer
+  // sign-in, which would delete the new session. A rejected token stays useless; sign-in replaces it.
+  return json({ ...data, ...flags });
 }
 
 export async function POST(request: NextRequest) {

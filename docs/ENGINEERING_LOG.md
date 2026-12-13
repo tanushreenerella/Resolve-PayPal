@@ -7631,3 +7631,74 @@ provider/model evaluation, production deployment or financial action was run.
 The engineering-log PDF and index are refreshed after this entry before final
 packaging. The owner's next step is to upload the documentation ZIP; no external
 upload, publication, commit or push occurred.
+
+### CHG-078 - Finish the demo-mode removal in the merchant workspace
+
+**Recorded:** 12 December 2026. **Objective:** Clear the TypeScript errors in
+`frontend/components/case-desk.tsx` and `workspace.tsx` without changing any
+real merchant behaviour.
+
+**Root cause:** Commit 05126f4 deleted demo mode (`lib/demo.ts`, the `demo`
+props and `PaymentActions.onSimulateOutside`) but left 8 references in
+case-desk.tsx and 28 in workspace.tsx. A duplicate `./case-checks` import block
+was already removed in the working tree.
+
+**Change:** Every leftover was resolved as `demo === false`, which is what the
+deployed app already behaved like:
+- Removed the dead `resetDemo`, `setMode` (only called by `resetDemo`) and
+  `simulateOutsideRefund` functions, the `onSimulateOutside` field, and its
+  "Simulate outside refund" button with the now-unused `ArrowLeftRight` icon.
+- Removed the `demo` props passed to `CaseDesk`, `InboxPane`, `Receipt` and
+  `MerchantCustomer`, plus `demo` from three hook dependency lists.
+- Unwrapped `!demo` / `demo ? undefined :` guards, so the following always
+  render, as they did for real merchants: the promise checks, Zendesk panel,
+  suggested remedies, AI/investigation panels, case operations and the
+  Operations links.
+- Collapsed the demo-only toast text and role bypasses. Refund review/submit
+  role checks (owner/manager/finance, owner/finance) are unchanged.
+- The session check, login redirect and `if (!merchant)` access guard are
+  unchanged.
+
+**Validation:** `npm run check` (`tsc --noEmit`) passes with zero errors.
+`tsc --noEmit --noUnusedLocals` shows no new unused symbols in either file.
+No remaining references to the removed demo symbols exist in app, components,
+lib or tests. No browser/Playwright run was done. No PayPal, refund-execution,
+auth or backend logic changed, and nothing was committed.
+
+### CHG-079 - Stop a late session check from deleting a newer sign-in
+
+**Recorded:** 13 December 2026. **Objective:** Investigate production reports
+that a newly registered merchant reaches the workspace and is then sent to sign-in.
+
+**Defect:** `GET /api/session` cleared `resolve_merchant_session` whenever the
+backend rejected the token that request carried. Cookies are shared by all tabs.
+If a check for an older token was answered after a newer sign-in, the reply
+deleted the new cookie. The next request returned 401 and the workspace
+redirected, while the new session was still valid in the database.
+
+**Change:** `frontend/app/api/session/route.ts` no longer changes the cookie on
+GET. Sign-in still replaces it and sign-out still clears it. Rejected tokens are
+still refused by the backend on every request, so access rules are unchanged.
+Alternative considered: clear only when the token matches the current cookie; a
+server reply cannot express that condition. Tradeoff: a rejected cookie can stay
+until sign-in, sign-out or its eight-hour expiry, and grants nothing. No API,
+schema, PayPal or refund change. Added a regression test to
+`frontend/tests/platform.spec.ts`; it failed before the change and passes after.
+
+**Validation:**
+- Local, isolated SQLite, real Chrome, with a gateway delaying the old token's
+  check by nine seconds: before the change the two-tab case lost its cookie and
+  was redirected; with a production build of the change it stayed signed in.
+- Production, existing deployment: one synthetic workspace was registered. Its
+  session worked for over 40 seconds over HTTP and about 50 seconds in clean
+  Chrome, and 100 requests, eight at a time, succeeded. A rejected token's reply
+  did clear the cookie there. Read-only queries showed registration sessions
+  were committed.
+- `npm run check` passes; platform spec 2 passed; site-auth, settings and
+  browser-boundaries 6 passed, 1 skipped; backend auth tests 50 passed, 2 skipped.
+
+**Limits / next step:** The reporter's browser was not observed, so an old cookie
+there is inferred, not confirmed. The fix is not deployed. Production serves an
+older bundle that still contains demo mode, and committed HEAD (469e5ac) has 54
+TypeScript errors that the uncommitted CHG-078 work resolves, so both changes
+must ship together. The synthetic production workspace (3faa477c) remains.

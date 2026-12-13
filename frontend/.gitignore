@@ -10,3 +10,4 @@ tsconfig.tsbuildinfo
 next-env.d.ts
 *.log
 __pycache__/
+.vercel

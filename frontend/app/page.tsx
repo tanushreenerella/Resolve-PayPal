@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowDown, ArrowRight, ArrowUpRight, Check, CircleDollarSign, Clock3, FileCheck2, FileText, PackageCheck, ShieldCheck } from "lucide-react";
+import { ArrowDown, ArrowRight, ArrowUpRight, Clock3, FileCheck2, FileText, PackageCheck, ShieldCheck } from "lucide-react";
 import { Brand } from "@/components/ui";
 
 const milestones = [

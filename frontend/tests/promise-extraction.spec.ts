@@ -1,8 +1,6 @@
 import { signInFixture } from "./helpers";
 import { expect, test, type Page } from "@playwright/test";
 
-const FIXTURE_TOKEN = "rslv_ui_test_fixture_key_not_a_real_secret";
-
 const proposal = (fields: Record<string, unknown>) => ({
   kind: "refund", amount_cents: null, action: null, condition: null, deadline: null, source_message_id: "m2",
   exact_quote: "", confidence: 0.95, needs_review: false, supporting_message_ids: [], possible_revision: false, ...fields,
