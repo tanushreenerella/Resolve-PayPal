@@ -1,6 +1,6 @@
 "use client";
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
-import { ArrowUpRight, CheckCheck, Copy, KeyRound, Link2, LockKeyhole } from "lucide-react";
+import { ArrowUpRight, CheckCheck, Copy, KeyRound, LockKeyhole } from "lucide-react";
 import { timeText, type CaseView, type Requester } from "@/lib/domain";
 import { downloadFile, type CustomerLink, type Evidence, type IssuedCustomerLink, type Message, type Operations } from "@/lib/customer";
 import { EvidencePanel } from "./customer-actions";

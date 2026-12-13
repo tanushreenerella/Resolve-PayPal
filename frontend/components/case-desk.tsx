@@ -3,7 +3,6 @@
 import {
   ArrowDownToLine,
   ArrowLeft,
-  ArrowLeftRight,
   ArrowRight,
   ArrowUpRight,
   CalendarDays,
@@ -48,18 +47,9 @@ import { workflowLabels, type Operations } from "@/lib/customer";
 import { DeferredDetails } from "./deferred-details";
 import { HelpdeskPanel } from "./helpdesk-panel";
 import {
-  cents,
-  days,
-  dueLabel,
-  fallbackText,
-  statusBadge,
-  statusLabels,
-  useCaseChecks,
-  worst,
-  type CaseChecks,
+  brief,
 } from "./case-checks";
 import {
-  brief,
   cents,
   days,
   dueLabel,
@@ -445,15 +435,6 @@ function NextStep({
             disabled={payment.busy}
           >
             Review submission <ArrowRight size={16} />
-          </Button>
-        )}
-        {payment.canSubmit && payment.onSimulateOutside && (
-          <Button
-            variant="ghost"
-            onClick={payment.onSimulateOutside}
-            disabled={payment.busy}
-          >
-            <ArrowLeftRight size={14} /> Simulate outside refund
           </Button>
         )}
         {payment.canReview && !payment.canSubmit && (
@@ -1096,26 +1077,22 @@ export function CaseDesk(props: DeskProps) {
               </h3>
               {props.remedies}
               <PromiseCards {...props} />
-              {!demo && (
-                <PromiseCheckList
-                  checks={checks}
-                  paused={item.promises.some(
-                    (p) =>
-                      p.terms.target.kind === "refund" &&
-                      p.outcome === "needs_review",
-                  )}
-                />
-              )}
+              <PromiseCheckList
+                checks={checks}
+                paused={item.promises.some(
+                  (p) =>
+                    p.terms.target.kind === "refund" &&
+                    p.outcome === "needs_review",
+                )}
+              />
               {props.assistant}
-              {!demo && (
-                <DeferredDetails
-                  key={item.id}
-                  title="Zendesk ticket"
-                  className="details-card"
-                >
-                  <HelpdeskPanel caseId={item.id} request={props.request} />
-                </DeferredDetails>
-              )}
+              <DeferredDetails
+                key={item.id}
+                title="Zendesk ticket"
+                className="details-card"
+              >
+                <HelpdeskPanel caseId={item.id} request={props.request} />
+              </DeferredDetails>
             </section>
             <section
               className="desk-area area-timeline"
@@ -1134,14 +1111,13 @@ export function CaseDesk(props: DeskProps) {
           </div>
         )}
         {tab === "timeline" && <EventTimeline {...props} />}
-        {tab === "receipt" && <Receipt item={item} demo={demo} />}
+        {tab === "receipt" && <Receipt item={item} />}
         {(tab === "customer" || customerVisited) && (
           <div hidden={tab !== "customer"}>
             <MerchantCustomer
               key={item.id}
               item={item}
               request={props.request}
-              demo={demo}
               onOperations={props.onOperations}
             />
           </div>

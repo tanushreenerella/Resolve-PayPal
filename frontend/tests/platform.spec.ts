@@ -183,3 +183,39 @@ test("owner, buyer and staff complete the merchant operations workflow", async (
   expect(denied.status()).toBe(403);
   await staffContext.close(); await buyerContext.close();
 });
+
+test("a late reply about an old session cannot sign out a newly registered workspace", async ({ page, context }) => {
+  const origin = "http://127.0.0.1:3125";
+  const stale = "rweb_" + "S".repeat(43);
+  const old = { Cookie: "resolve_merchant_session=" + stale };
+  // Cookies are shared by every tab and a reply can arrive after a newer sign-in, so a rejected
+  // token's reply must not carry any instruction to change the session cookie.
+  const late = await fetch(origin + "/api/session", { headers: old });
+  expect(late.status).toBe(200);
+  expect((await late.json()).merchant).toBeNull();
+  expect(late.headers.getSetCookie().filter((value) => value.startsWith("resolve_merchant_session="))).toEqual([]);
+
+  // An old cookie already in the browser does not get in the way of registering.
+  await context.addCookies([{ name: "resolve_merchant_session", value: stale, url: origin, httpOnly: true, sameSite: "Lax" }]);
+  await page.goto("/workspace");
+  await expect(page).toHaveURL(/\/login$/);
+  await page.goto("/account");
+  await page.getByRole("button", { name: "Create workspace", exact: true }).first().click();
+  await page.getByLabel("Store or business name").fill("Synthetic late reply store");
+  await page.getByLabel("Your name").fill("Synthetic owner");
+  await page.getByLabel("Email", { exact: true }).fill("late-reply-owner@example.test");
+  await page.getByLabel("Password", { exact: true }).fill("synthetic-ui-password-123");
+  await page.getByRole("button", { name: "Create workspace", exact: true }).last().click();
+  await expect(page.getByRole("heading", { name: "Keep every commitment moving." })).toBeVisible();
+
+  await page.goto("/workspace");
+  await expect(page.getByRole("heading", { name: "Resolution workspace", exact: true })).toBeVisible();
+  expect((await (await page.request.get("/api/session")).json()).merchant.name).toBe("Synthetic late reply store");
+
+  // The old token itself is still refused everywhere, and signing out still clears the browser session.
+  expect((await fetch(origin + "/api/resolve/resolution-cases", { headers: old })).status).toBe(401);
+  expect((await page.request.delete("/api/session", { headers: { Origin: origin } })).ok()).toBeTruthy();
+  expect((await context.cookies()).some((entry) => entry.name === "resolve_merchant_session")).toBe(false);
+  await page.goto("/workspace");
+  await expect(page).toHaveURL(/\/login$/);
+});

@@ -29,7 +29,6 @@ import {
   ApiError,
   dateText,
   money,
-  outcomeLabels,
   pretty,
   reconcileLabels,
   shortId,
@@ -237,7 +236,6 @@ function InboxPane({
   /** Promise-health flags by case id; optional so the inbox renders plain rows if they never load. */
   risk?: Risk;
 }) {
-  const needle = search.trim().toLowerCase();
   const items = cases.filter(
     (item) =>
       (filter === "all" ||
@@ -548,7 +546,6 @@ async function fetchCase(
   id: string,
   publish: (value: Detail) => void,
 ): Promise<Detail> {
-  const root = "/resolution-cases/" + id;
   const item = await fetchSummary(request, id);
   const log = { timeline: null, timelineError: undefined };
   const summary: Detail = {
@@ -693,11 +690,7 @@ export function Workspace({
               q: search.trim(),
             }),
         );
-        const rows = demo
-          ? await Promise.all(
-              result.items.map((summary) => fetchSummary(request, summary.id)),
-            )
-          : result.items;
+        const rows = result.items;
         if (seq !== inboxSeq.current) return;
         setInbox((previous) => {
           const merged = offset
@@ -717,7 +710,7 @@ export function Workspace({
         if (seq === inboxSeq.current) setLoadingList(false);
       }
     },
-    [demo, filter, loadRisk, request, search],
+    [filter, loadRisk, request, search],
   );
 
   const updateOperations = useCallback((id: string, operations: Operations) => {
@@ -784,7 +777,6 @@ export function Workspace({
   );
 
   useEffect(() => {
-    if (demo) return;
     let enabled = true;
     fetch("/api/session", { cache: "no-store" })
       .then(readJson<Session>)
@@ -803,17 +795,14 @@ export function Workspace({
     return () => {
       enabled = false;
     };
-  }, [demo]);
+  }, []);
 
   useEffect(() => {
-    if (!merchant) {
-      if (demo) void loadInbox();
-      return;
-    }
+    if (!merchant) return;
     inboxSeq.current += 1;
     const timer = window.setTimeout(() => void loadInbox(), search ? 150 : 0);
     return () => window.clearTimeout(timer);
-  }, [demo, merchant, loadInbox, search]);
+  }, [merchant, loadInbox, search]);
   useEffect(() => {
     if (selected) void loadDetail(selected);
   }, [selected, loadDetail]);
@@ -867,27 +856,6 @@ export function Workspace({
     return () => window.clearTimeout(timer);
   }, [toast]);
 
-  function setMode(next: Merchant | null) {
-    detailSeq.current += 1;
-    inboxSeq.current += 1;
-    reviewSeq.current += 1;
-    requestIds.current.clear();
-    setMerchant(next);
-    setDetail(null);
-    setSelected(next ? null : demoPrimary);
-    setInbox(initialPage(next ? [] : demoStore.initial()));
-    setListError("");
-    setActionError("");
-    setDetailError("");
-    setRefundNotice("");
-    setTab("overview");
-    setFilter("all");
-    setSearch("");
-    setMobileCase(false);
-    setNav("inbox");
-    setReviews({ items: [], total: 0, limit: 20, offset: 0 });
-  }
-
   function select(id: string) {
     if (id !== selected) {
       detailSeq.current += 1;
@@ -902,19 +870,6 @@ export function Workspace({
     setRefundNotice("");
   }
 
-  async function connect(token: string) {
-    const result = await readJson<Session>(
-      await fetch("/api/session", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ token }),
-      }),
-    );
-    if (!result.merchant)
-      throw new Error("Resolve did not return a merchant workspace.");
-    window.location.assign("/workspace");
-  }
-
   async function disconnect() {
     try {
       await readJson<Session>(
@@ -924,14 +879,6 @@ export function Workspace({
     } catch (failure) {
       setToast(errorText(failure));
     }
-  }
-
-  function resetDemo() {
-    const next = new DemoStore();
-    setMode(null);
-    setDemoStore(next);
-    setInbox(initialPage(next.initial()));
-    setToast("Demo reset.");
   }
 
   function onCreated(value: CaseView) {
@@ -982,9 +929,7 @@ export function Workspace({
         "POST",
         { expected_revision: promise.revision },
       );
-      setToast(
-        demo ? "Simulated evidence refreshed." : "Provider evidence refreshed.",
-      );
+      setToast("Provider evidence refreshed.");
     } catch (failure) {
       setActionError(errorText(failure));
     } finally {
@@ -1057,13 +1002,13 @@ export function Workspace({
   );
   const latestExecution = current?.executions[0];
   const canReview =
-    (demo || ["owner", "manager", "finance"].includes(staffRole)) &&
+    ["owner", "manager", "finance"].includes(staffRole) &&
     !!current?.payment &&
     paymentBasis?.status === "refund_required" &&
     paymentBasis.paypal_history_current &&
     Number(paymentBasis.recommended_refund_amount) > 0;
   const canSubmit =
-    canReview && !!active && (demo || ["owner", "finance"].includes(staffRole));
+    canReview && !!active && ["owner", "finance"].includes(staffRole);
   const nextMessage = paymentBasis
     ? paymentBasis.status === "refund_required" &&
       !paymentBasis.paypal_history_current
@@ -1162,9 +1107,7 @@ export function Workspace({
       setToast(
         execution.status === "completed" &&
           execution.provider_refund?.provider_status === "COMPLETED"
-          ? demo
-            ? "Demo refund confirmed."
-            : "PayPal Sandbox confirmed the refund."
+          ? "PayPal Sandbox confirmed the refund."
           : `Submission status: ${pretty(execution.status)}. Check the timeline before taking another action.`,
       );
     } finally {
@@ -1192,32 +1135,18 @@ export function Workspace({
     }
   }
 
-  async function simulateOutsideRefund() {
-    try {
-      demoStore.simulateExternal();
-      await loadDetail(demoPrimary);
-      setRefundNotice(
-        "Duplicate refund blocked. An outside refund covered the balance, so the previous approval is no longer valid.",
-      );
-    } catch (failure) {
-      setActionError(errorText(failure));
-    }
-  }
-
   const desk = item && (
     <CaseDesk
       remedies={
-        demo ? undefined : (
-          <SuggestedRemedies
-            key={"remedies-" + item.id}
-            caseId={item.id}
-            request={request}
-            onCreated={() => void loadDetail(item.id)}
-          />
-        )
+        <SuggestedRemedies
+          key={"remedies-" + item.id}
+          caseId={item.id}
+          request={request}
+          onCreated={() => void loadDetail(item.id)}
+        />
       }
       assistant={
-        demo ? undefined : (
+        (
           <div className="ai-stack" aria-label="AI and promise checks">
             <PromiseExtractionPanel
               key={"extract-" + item.id}
@@ -1238,20 +1167,17 @@ export function Workspace({
         )
       }
       operations={
-        demo ? undefined : (
-          <CaseOperationsPanel
-            key={"operations-" + item.id}
-            caseId={item.id}
-            promises={item.promises}
-            role={staffRole}
-          />
-        )
+        <CaseOperationsPanel
+          key={"operations-" + item.id}
+          caseId={item.id}
+          promises={item.promises}
+          role={staffRole}
+        />
       }
       item={item}
       tab={tab}
       setTab={setTab}
       request={request}
-      demo={demo}
       onBack={() => setMobileCase(false)}
       onLinkPayment={() => setDialog({ kind: "payment-link", item })}
       onManage={() =>
@@ -1296,13 +1222,11 @@ export function Workspace({
                   caseId: item.id,
                 })
             : undefined,
-        onSimulateOutside:
-          demo && item.id === demoPrimary ? simulateOutsideRefund : undefined,
       }}
     />
   );
 
-  if (!demo && !merchant)
+  if (!merchant)
     return (
       <main className="access-shell access-empty">
         <section className="access-card">
@@ -1356,12 +1280,10 @@ export function Workspace({
               <ChevronRight className="rail-chevron" size={15} />
             </Link>
           }
-          {!demo && (
-            <Link href="/workspace/operations" className="rail-link">
-              <Activity size={18} /> <span>Operations</span>
-              <ChevronRight className="rail-chevron" size={15} />
-            </Link>
-          )}
+          <Link href="/workspace/operations" className="rail-link">
+            <Activity size={18} /> <span>Operations</span>
+            <ChevronRight className="rail-chevron" size={15} />
+          </Link>
           {
             <Link href="/workspace/settings" className="rail-link">
               <Settings2 size={18} /> <span>Settings</span>
@@ -1476,11 +1398,9 @@ export function Workspace({
               <Package size={16} /> Orders
             </Link>
           }
-          {!demo && (
-            <Link href="/workspace/operations" className="button button-ghost">
-              <Activity size={16} /> Operations
-            </Link>
-          )}
+          <Link href="/workspace/operations" className="button button-ghost">
+            <Activity size={16} /> Operations
+          </Link>
           <Button
             variant={nav === "review" ? "primary" : "ghost"}
             onClick={() => setNav("review")}
@@ -1561,7 +1481,6 @@ export function Workspace({
                   onMore={() => loadInbox(inbox.offset + CASE_PAGE)}
                   loading={loadingList}
                   onNew={() => setDialog({ kind: "case" })}
-                  demo={demo}
                   risk={risk}
                 />
                 <div className="desk-pane">

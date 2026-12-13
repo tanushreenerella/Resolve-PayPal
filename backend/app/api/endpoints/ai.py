@@ -31,6 +31,7 @@ from app.services.resolution.next_action import collect, explain
 from app.schemas.remedies import RemedyRanking
 from app.services.resolution.remedies import rank, suggest
 from app.services.resolution.workspace import ResolutionWorkspace
+from app.services.assurance.returns import Returns
 
 router = APIRouter(tags=["AI promise extraction"])
 
@@ -147,6 +148,7 @@ def rank_remedies(
         store,
         request.app.state.settings.remedy_partial_refund_percent,
     )
+    return_policy = Returns(store).policy(merchant.id)
     stored = CustomerPortal(store).merchant_messages(case_id, merchant.id)
     from app.services.merchant.imports import imported_transcript
 
@@ -163,4 +165,11 @@ def rank_remedies(
         data_policy=data_policy,
         usage=usage,
         merchant_id=merchant.id,
+        tool_data={
+            "get_money_summary": suggestions.facts.model_dump(mode="json"),
+            "get_return_policy": {
+                "revision": return_policy.revision,
+                **return_policy.policy.model_dump(mode="json"),
+            },
+        },
     )

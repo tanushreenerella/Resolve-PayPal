@@ -1,8 +1,8 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { ArrowUpRight, CheckCircle2, ClipboardCheck, Clock3, LockKeyhole, Printer, RefreshCw, ShieldCheck } from "lucide-react";
-import { ApiError, dateText, money, remedyLabels, uuid } from "@/lib/domain";
+import { CheckCircle2, ClipboardCheck, Clock3, LockKeyhole, Printer, RefreshCw, ShieldCheck } from "lucide-react";
+import { ApiError, dateText, money, remedyLabels } from "@/lib/domain";
 import { customerLabels, customerRequest, downloadFile, uploadCustomerFile, type CustomerCase, type Evidence, type IntakeView, type Message } from "@/lib/customer";
 import { Badge, Brand, Button, Empty, Notice, remedyIcons } from "./ui";
 import { BuyerResolution } from "./buyer-resolution";
@@ -96,7 +96,6 @@ export function CustomerView() {
         if (!intake)
             return;
         const currentToken = token.current;
-        const timestamp = new Date().toISOString();
         const result = await customerRequest<CustomerCase>("intake", currentToken, { issue_type: issue, description });
         if (token.current === currentToken) {
             setItem(result);
