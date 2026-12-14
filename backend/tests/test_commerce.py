@@ -51,6 +51,8 @@ def test_commerce_sync_retries_and_refuses_stale_or_conflicting_updates(client):
     assert first.status_code == retry.status_code == 200, (first.text, retry.text)
     assert first.json() == retry.json()
     base = f"/resolution-cases/{first.json()['case_id']}"
+    assert client.get(base).status_code == 200
+    assert client.get("/cases", params={"capture_id": ORDER["payment"]["paypal_capture_id"]}).json()["total"] == 0
     assert (
         client.post(SYNC, json={**ORDER, "order_status": "cancelled"}).status_code
         == 409

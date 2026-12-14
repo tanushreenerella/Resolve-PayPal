@@ -22,6 +22,10 @@ real customer data.
 
 ## Current implementation
 
+- CHG-080 lets merchants choose checkout-synced orders from New Case, opens an
+  order's existing resolution case or creates it once, displays captured PayPal
+  references, and permits payment-only legacy records without complaint text.
+
 - CHG-077 creates a separate PDF-only documentation library, including complete
   engineering history, implementation, database/API references and the user manual.
 
@@ -7702,3 +7706,46 @@ there is inferred, not confirmed. The fix is not deployed. Production serves an
 older bundle that still contains demo mode, and committed HEAD (469e5ac) has 54
 TypeScript errors that the uncommitted CHG-078 work resolves, so both changes
 must ship together. The synthetic production workspace (3faa477c) remains.
+
+### CHG-080 - Connect checkout orders to merchant aftercare
+
+**Recorded:** 13 December 2026. **Objective:** Let merchants find checkout
+orders in New Case and open their existing resolution case without producing a
+duplicate, while preserving payment-record and resolution-case boundaries.
+
+**Change:** New Case now fetches the authenticated merchant's legacy payment
+records and commerce order catalog separately. Choosing a checkout order shows
+its app-reported PayPal order ID, capture ID and captured amount, then opens the
+existing case or uses the idempotent commerce order case endpoint when no case
+exists. The workspace list update deduplicates an already listed case. Existing
+legacy payment selection, manual payment entry and the Orders dashboard's direct
+case link remain in place. Manual payment creation accepts an omitted complaint
+and records the neutral label `Payment record`; the optional API contract was
+regenerated. Promises remain case-level actions merchants can add after opening
+the case. Checkout orders remain in `commerce_orders`, separate from legacy
+payment records in `cases` and linked resolution cases in `resolution_cases`.
+All write operations continue through authenticated merchant routes; opening a
+case does not create a refund approval or execute a refund.
+
+**Validation:** Backend tests `test_cases.py`, `test_commerce.py`,
+`test_aftercare.py`, and `test_customer_workflow.py`: 48 passed, 1 warning
+(Starlette/httpx deprecation).
+Coverage includes checkout sync retry, catalog listing, idempotent case opening,
+payment/case separation, existing payment linking, and merchant scoping. Added a
+payment-only API test. The new browser regression in `frontend/tests/orders.spec.ts`
+passed: it selected a synced order, checked all three payment fields, opened its
+already linked case, and confirmed the case total did not increase. A second
+browser regression saved a payment without a complaint, verified that no
+resolution case was created, then added the title and linked it. Both targeted
+browser tests passed. The existing Orders browser test passed in the first spec
+run. The Playwright process stalled during configured web-server teardown and
+was interrupted after its test results; the complete browser suite was not
+verified. `npm run check` passed (`tsc
+--noEmit`), and `uv run --no-sync python scripts/export_openapi.py` regenerated
+the API contract. No refund was issued.
+
+**Limits / next step:** The dropdown loads the first 100 legacy payments and
+first 100 commerce orders; larger workspaces see a notice and need search or
+pagination in a follow-up. A checkout order opened without a prior case receives
+the commerce workflow's default title, `Connected order`; complaint details can
+be supplied as the merchant works the case. No schema migration was needed.

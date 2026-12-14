@@ -882,16 +882,19 @@ export function Workspace({
   }
 
   function onCreated(value: CaseView) {
-    setInbox((previous) => ({
-      ...previous,
-      total: previous.total + 1,
-      items: [value, ...previous.items],
-    }));
+    setInbox((previous) => {
+      const exists = previous.items.some((item) => item.id === value.id);
+      return {
+        ...previous,
+        total: previous.total + (exists ? 0 : 1),
+        items: [value, ...previous.items.filter((item) => item.id !== value.id)],
+      };
+    });
     setFilter("all");
     setSearch("");
     select(value.id);
     closeDialog();
-    setToast("Resolution case created.");
+    setToast("Resolution case opened or created.");
   }
 
   async function savePromise(terms: Terms, edit?: PromiseView) {

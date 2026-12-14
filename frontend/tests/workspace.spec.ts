@@ -109,6 +109,25 @@ test("authenticated case creation validates fields and persists after reload", a
   await expect(page.getByRole("button", { name: /API-backed created case/ })).toBeVisible();
 });
 
+test("a payment can be saved without a complaint and linked to a case later", async ({ page }) => {
+  await connect(page);
+  const before = await page.request.get("/api/resolve/resolution-cases?limit=100").then(response => response.json());
+  await page.getByRole("button", { name: "New case", exact: true }).click();
+  const dialog = page.getByRole("dialog");
+  await dialog.getByLabel("Payment record").selectOption("new");
+  await dialog.getByLabel("PayPal order ID").fill("PAYMENT-ONLY-UI-42");
+  await dialog.getByLabel("PayPal capture ID").fill("PAYMENT-ONLY-CAPTURE-42");
+  await dialog.getByLabel("Captured amount (USD)").fill("32.00");
+  await dialog.getByRole("button", { name: "Save payment or create case" }).click();
+  await expect(dialog.getByText(/Payment record saved/)).toBeVisible();
+  const afterPayment = await page.request.get("/api/resolve/resolution-cases?limit=100").then(response => response.json());
+  expect(afterPayment.total).toBe(before.total);
+
+  await dialog.getByLabel("Case title or complaint (optional for payments)").fill("Support request added later");
+  await dialog.getByRole("button", { name: "Create case", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Support request added later", exact: true })).toBeVisible();
+});
+
 test("mobile inbox searches stored cases without horizontal overflow", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await connect(page);
