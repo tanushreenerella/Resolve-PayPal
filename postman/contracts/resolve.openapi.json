@@ -9494,7 +9494,8 @@
             "type": "string",
             "maxLength": 5000,
             "minLength": 1,
-            "title": "Complaint"
+            "title": "Complaint",
+            "default": "Payment record"
           },
           "payment": {
             "$ref": "#/components/schemas/PaymentReference-Input"
@@ -9514,7 +9515,6 @@
         "type": "object",
         "required": [
           "order_id",
-          "complaint",
           "payment"
         ],
         "title": "CaseCreate"
@@ -9671,7 +9671,8 @@
             "type": "string",
             "maxLength": 5000,
             "minLength": 1,
-            "title": "Complaint"
+            "title": "Complaint",
+            "default": "Payment record"
           },
           "payment": {
             "$ref": "#/components/schemas/PaymentReference-Output"
@@ -9710,7 +9711,6 @@
         "type": "object",
         "required": [
           "order_id",
-          "complaint",
           "payment",
           "id",
           "merchant_id"

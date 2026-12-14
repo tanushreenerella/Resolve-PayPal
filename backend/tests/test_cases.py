@@ -40,6 +40,20 @@ def test_create_and_retrieve_case_with_agreement(client, payload):
     assert retrieved.json() == created
 
 
+def test_payment_record_can_be_registered_without_complaint_or_promise(client):
+    response = client.post("/cases", json={
+        "order_id": "ORDER-PAYMENT-ONLY",
+        "payment": {
+            "capture_id": "CAPTURE-PAYMENT-ONLY",
+            "captured_amount": "32.00",
+            "currency": "USD",
+        },
+    })
+    assert response.status_code == 201, response.text
+    assert response.json()["complaint"] == "Payment record"
+    assert response.json()["commitment"] is None
+
+
 @pytest.mark.parametrize("omit_commitment", [True, False])
 def test_case_can_exist_before_a_remedy_is_agreed(client, payload, omit_commitment):
     if omit_commitment:

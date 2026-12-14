@@ -41,17 +41,22 @@ export function CaseForm({ request, onClose, onSaved }: {
     const { busy, error, submit } = useSubmission();
     const [mode, setMode] = useState("none");
     const [existing, setExisting] = useState<LegacyCase[]>([]);
+    const [orders, setOrders] = useState<{ id: string; case_id: string | null; source: string; order_reference: string; payment: { paypal_order_id: string | null; paypal_capture_id: string | null; captured_amount: string | null } | null }[]>([]);
+    const [selectedOrder, setSelectedOrder] = useState("");
     const [lookup, setLookup] = useState("");
     const [createdPayment, setCreatedPayment] = useState<LegacyCase | null>(null);
     useEffect(() => {
         let current = true;
         if (mode === "existing") {
             setLookup("Loading payment cases…");
-            request<Page<LegacyCase>>("/cases?limit=100").then((result) => {
-                if (current) {
-                    setExisting(result.items);
-                    setLookup(result.total > 100 ? "Showing the first 100 payment cases." : "");
-                }
+            Promise.all([
+                request<Page<LegacyCase>>("/cases?limit=100"),
+                request<Page<{ id: string; case_id: string | null; source: string; order_reference: string; payment: { paypal_order_id: string | null; paypal_capture_id: string | null; captured_amount: string | null } | null }>>("/commerce/orders?limit=100"),
+            ]).then(([payments, orderPage]) => {
+                if (!current) return;
+                setExisting(payments.items);
+                setOrders(orderPage.items);
+                setLookup(payments.total > 100 || orderPage.total > 100 ? "Showing the first 100 of each record type." : "Choose a payment record or checkout order.");
             }).catch((failure) => {
                 if (current)
                     setLookup(message(failure));
@@ -62,39 +67,55 @@ export function CaseForm({ request, onClose, onSaved }: {
     return <Modal title="Create a resolution case" description="Start with the customer’s issue. You can add promises after saving." onClose={onClose} busy={busy}>
     <form onSubmit={(event) => submit(event, async (data) => {
             const title = value(data, "title"), order = value(data, "order");
+            if (mode === "existing" && selectedOrder) {
+                const checkoutOrder = orders.find((entry) => entry.id === selectedOrder);
+                if (!checkoutOrder) throw new Error("That checkout order is no longer available. Reload the form.");
+                const caseId = checkoutOrder.case_id ?? (await request<{ case_id: string }>("/commerce/orders/" + checkoutOrder.id + "/case", "POST")).case_id;
+                onSaved(await request<CaseView>("/resolution-cases/" + caseId));
+                return;
+            }
             let payment = createdPayment;
             if (mode === "new" && !payment) {
                 if (!order)
                     throw new Error("Enter the PayPal order ID for this payment.");
                 const amount = value(data, "promise_amount");
                 payment = await request<LegacyCase>("/cases", "POST", {
-                    order_id: order, complaint: title,
+                    order_id: order, complaint: title || "Payment record",
                     payment: { capture_id: value(data, "capture"), captured_amount: value(data, "captured"), currency: "USD" },
                     ...(amount && { commitment: { amount, currency: "USD", status: "accepted", source_message: value(data, "agreement") } }),
                 });
                 setCreatedPayment(payment);
+                if (!title) return;
             }
             const linked = payment?.id ?? (mode === "existing" ? value(data, "legacy_id") || value(data, "legacy_manual") : "");
             if (mode === "existing" && !linked)
                 throw new Error("Select a payment case or enter its ID.");
             const item = await request<CaseView>("/resolution-cases", "POST", {
-                title, order_reference: order || payment?.order_id || existing.find((entry) => entry.id === linked)?.order_id || null,
+                title: title || "Payment record", order_reference: order || payment?.order_id || existing.find((entry) => entry.id === linked)?.order_id || null,
                 refund_case_id: linked || null,
             });
             onSaved(item);
         })}>
       <div className="modal-body">
         {error && <Notice>{error}</Notice>}
-        {field("Case title", <input name="title" placeholder="e.g. Refund for a returned item" required maxLength={160} autoFocus/>)}
+        {field("Case title or complaint (optional for payments)", <input name="title" placeholder="e.g. Refund for a returned item" required={!(mode === "new" || mode === "existing" && !!selectedOrder)} maxLength={160} autoFocus/>)}
         {field(mode === "new" ? "PayPal order ID" : "Order reference (optional)", <input name="order" placeholder="Order reference or PayPal order ID" maxLength={mode === "new" ? 100 : 160} required={mode === "new"}/>)}
-        {field("Payment record", <select name="payment_mode" value={mode} onChange={(event) => setMode(event.target.value)} disabled={!!createdPayment}>
+        {field("Payment record", <select name="payment_mode" value={mode} onChange={(event) => { setMode(event.target.value); setSelectedOrder(""); }} disabled={!!createdPayment}>
           <option value="none">No linked payment</option><option value="existing">Link an existing payment case</option><option value="new">Record a PayPal payment</option>
         </select>)}
-        {mode === "existing" && <>{field("Existing payment case", <select name="legacy_id" defaultValue="">
+        {mode === "existing" && <>{field("Existing payment record", <select name="legacy_id" defaultValue="" onChange={() => setSelectedOrder("")}>
           <option value="">Select a case</option>{existing.map((entry) => <option key={entry.id} value={entry.id}>{entry.order_id} · {entry.complaint}</option>)}
-        </select>, lookup || "Only one resolution case can link to a payment case.")}
+        </select>, lookup || "Legacy payment records remain separate from checkout orders.")}
+        {field("Checkout order", <select aria-label="Checkout order" value={selectedOrder} onChange={(event) => setSelectedOrder(event.target.value)}>
+          <option value="">Select a checkout order</option>{orders.map((entry) => <option key={entry.id} value={entry.id}>{entry.order_reference} | {entry.source}{entry.case_id ? " | resolution case linked" : " | no case yet"}</option>)}
+        </select>, "Selecting a checkout order opens its linked case or opens one once if none exists.")}
+        {selectedOrder && (() => { const payment = orders.find((entry) => entry.id === selectedOrder)?.payment; return <div className="field-grid">
+          {field("PayPal order ID", <input readOnly value={payment?.paypal_order_id ?? "Not supplied"}/>)}
+          {field("PayPal capture ID", <input readOnly value={payment?.paypal_capture_id ?? "Not supplied"}/>)}
+          {field("Captured amount", <input readOnly value={payment?.captured_amount ? money(payment.captured_amount) : "Not supplied"}/>)}
+        </div>; })()}
         {field("Or enter a payment case ID", <input name="legacy_manual" placeholder="Resolve case ID"/>)}</>}
-        {mode === "new" && (createdPayment ? <Notice tone="info">Payment record saved. Retry to finish linking it to the new case.</Notice> : <>
+        {mode === "new" && (createdPayment ? <Notice tone="info">Payment record saved. Add the complaint above and continue to open its resolution case, or close this form and link the payment later.</Notice> : <>
           {field("PayPal capture ID", <input name="capture" required maxLength={100}/>)}
           <div className="field-grid">
             {field("Captured amount (USD)", <input name="captured" placeholder="100.00" pattern="[0-9]+(\.[0-9]{1,2})?" inputMode="decimal" required/>)}
@@ -103,7 +124,7 @@ export function CaseForm({ request, onClose, onSaved }: {
           {field("Source of the agreement", <textarea name="agreement" rows={2} placeholder="Required if you entered an agreed refund" maxLength={3000}/>)}
         </>)}
       </div>
-      {footer(onClose, busy, "Create case")}
+      {footer(onClose, busy, mode === "new" && !createdPayment ? "Save payment or create case" : "Create case")}
     </form>
   </Modal>;
 }

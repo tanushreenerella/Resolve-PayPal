@@ -50,7 +50,7 @@ class CaseCreate(BaseModel):
     )
 
     order_id: str = Field(min_length=1, max_length=100)
-    complaint: str = Field(min_length=1, max_length=5000)
+    complaint: str = Field(default="Payment record", min_length=1, max_length=5000)
     payment: PaymentReference
     commitment: RefundCommitment | None = None
 
