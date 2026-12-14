@@ -37,6 +37,8 @@ Resolve_Hackathon_Demo/Steady/
 Resolve_Final_Submission_Package/
 video-production/scenes/master-steady/
 scripts
+# Build scripts the frontend needs on every host.
+!frontend/scripts/
 PayPal_Resolve_Demo
 Resolve_Hackathon_Demo
 docs\presentation
