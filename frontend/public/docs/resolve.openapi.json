@@ -682,6 +682,108 @@
         ]
       }
     },
+    "/cases/{case_id}/refund-executions": {
+      "post": {
+        "summary": "Execute Refund",
+        "operationId": "execute_refund_cases__case_id__refund_executions_post",
+        "security": [
+          {
+            "MerchantBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Case Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RefundExecutionCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RefundExecution"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "summary": "List Refund Executions",
+        "operationId": "list_refund_executions_cases__case_id__refund_executions_get",
+        "security": [
+          {
+            "MerchantBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Case Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/RefundExecution"
+                  },
+                  "title": "Response List Refund Executions Cases  Case Id  Refund Executions Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/cases/{case_id}/paypal-capture-verifications": {
       "post": {
         "summary": "Verify Paypal Capture",
@@ -757,6 +859,108 @@
                     "$ref": "#/components/schemas/PayPalCaptureVerification"
                   },
                   "title": "Response List Paypal Capture Verifications Cases  Case Id  Paypal Capture Verifications Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/cases/{case_id}/paypal-refund-verifications": {
+      "post": {
+        "summary": "Verify Paypal Refund",
+        "operationId": "verify_paypal_refund_cases__case_id__paypal_refund_verifications_post",
+        "security": [
+          {
+            "MerchantBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Case Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PayPalRefundVerificationCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PayPalRefundVerification"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "summary": "List Paypal Refund Verifications",
+        "operationId": "list_paypal_refund_verifications_cases__case_id__paypal_refund_verifications_get",
+        "security": [
+          {
+            "MerchantBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Case Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PayPalRefundVerification"
+                  },
+                  "title": "Response List Paypal Refund Verifications Cases  Case Id  Paypal Refund Verifications Get"
                 }
               }
             }
@@ -1055,108 +1259,6 @@
         }
       }
     },
-    "/cases/{case_id}/refund-executions": {
-      "post": {
-        "summary": "Execute Refund",
-        "operationId": "execute_refund_cases__case_id__refund_executions_post",
-        "security": [
-          {
-            "MerchantBearer": []
-          }
-        ],
-        "parameters": [
-          {
-            "name": "case_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "title": "Case Id"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/RefundExecutionCreate"
-              }
-            }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/RefundExecution"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
-          }
-        }
-      },
-      "get": {
-        "summary": "List Refund Executions",
-        "operationId": "list_refund_executions_cases__case_id__refund_executions_get",
-        "security": [
-          {
-            "MerchantBearer": []
-          }
-        ],
-        "parameters": [
-          {
-            "name": "case_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "title": "Case Id"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/RefundExecution"
-                  },
-                  "title": "Response List Refund Executions Cases  Case Id  Refund Executions Get"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "/cases/{case_id}/refund-executions/{execution_id}": {
       "get": {
         "summary": "Get Refund Execution",
@@ -1381,108 +1483,6 @@
                     "$ref": "#/components/schemas/RefundExecutionEvent"
                   },
                   "title": "Response Get Execution Events Cases  Case Id  Refund Executions  Execution Id  Events Get"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/cases/{case_id}/paypal-refund-verifications": {
-      "post": {
-        "summary": "Verify Paypal Refund",
-        "operationId": "verify_paypal_refund_cases__case_id__paypal_refund_verifications_post",
-        "security": [
-          {
-            "MerchantBearer": []
-          }
-        ],
-        "parameters": [
-          {
-            "name": "case_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "title": "Case Id"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/PayPalRefundVerificationCreate"
-              }
-            }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PayPalRefundVerification"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
-          }
-        }
-      },
-      "get": {
-        "summary": "List Paypal Refund Verifications",
-        "operationId": "list_paypal_refund_verifications_cases__case_id__paypal_refund_verifications_get",
-        "security": [
-          {
-            "MerchantBearer": []
-          }
-        ],
-        "parameters": [
-          {
-            "name": "case_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "title": "Case Id"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/PayPalRefundVerification"
-                  },
-                  "title": "Response List Paypal Refund Verifications Cases  Case Id  Paypal Refund Verifications Get"
                 }
               }
             }
@@ -3931,6 +3931,117 @@
         }
       }
     },
+    "/resolution-cases/{case_id}/remedies": {
+      "get": {
+        "tags": [
+          "Suggested remedies"
+        ],
+        "summary": "Suggested Remedies",
+        "description": "Remedy options that are valid now, with amounts from the reconciliation (captured minus\ncompleted and pending refunds) and the return policy. No model call; nothing is recorded.",
+        "operationId": "suggested_remedies_resolution_cases__case_id__remedies_get",
+        "security": [
+          {
+            "MerchantBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Case Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RemedySuggestions"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/resolution-cases/{case_id}/remedies/promises": {
+      "post": {
+        "tags": [
+          "Suggested remedies"
+        ],
+        "summary": "Create Remedy Promises",
+        "description": "Record the promises for the suggested remedy the merchant chose, after recomputing it; its\n`expected_amount` must still match. A capture holds one refund promise, so one option is\nrecorded per case. Returns the choice for /platform/cases/{id}/offers but does not publish\nan offer or refund anything.",
+        "operationId": "create_remedy_promises_resolution_cases__case_id__remedies_promises_post",
+        "security": [
+          {
+            "MerchantBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Case Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateRemedy"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreatedRemedy"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The option is no longer valid or the balance changed"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/resolution-cases": {
       "post": {
         "tags": [
@@ -5477,6 +5588,58 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Explanation"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resolution case not found"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/resolution-cases/{case_id}/ai/rank-remedies": {
+      "post": {
+        "tags": [
+          "AI promise extraction"
+        ],
+        "summary": "Rank Remedies",
+        "description": "Classify the issue and buyer preference, rank the code-built remedy options with a\none-line reason each, and draft a buyer message, from the masked conversation.\n\nUses the extraction switch, data policy, cache, token cap and daily budget. Any option,\namount or number outside the listed options falls back to code order and a template.\nAdvisory only: it never records promises, publishes offers or refunds.",
+        "operationId": "rank_remedies_resolution_cases__case_id__ai_rank_remedies_post",
+        "security": [
+          {
+            "MerchantBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Case Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RemedyRanking"
                 }
               }
             }
@@ -9331,7 +9494,8 @@
             "type": "string",
             "maxLength": 5000,
             "minLength": 1,
-            "title": "Complaint"
+            "title": "Complaint",
+            "default": "Payment record"
           },
           "payment": {
             "$ref": "#/components/schemas/PaymentReference-Input"
@@ -9351,7 +9515,6 @@
         "type": "object",
         "required": [
           "order_id",
-          "complaint",
           "payment"
         ],
         "title": "CaseCreate"
@@ -9508,7 +9671,8 @@
             "type": "string",
             "maxLength": 5000,
             "minLength": 1,
-            "title": "Complaint"
+            "title": "Complaint",
+            "default": "Payment record"
           },
           "payment": {
             "$ref": "#/components/schemas/PaymentReference-Output"
@@ -9547,7 +9711,6 @@
         "type": "object",
         "required": [
           "order_id",
-          "complaint",
           "payment",
           "id",
           "merchant_id"
@@ -11057,6 +11220,92 @@
           "has_more_messages"
         ],
         "title": "ContextView"
+      },
+      "CreateRemedy": {
+        "properties": {
+          "option_id": {
+            "type": "string",
+            "enum": [
+              "refund_after_return",
+              "partial_refund"
+            ],
+            "title": "Option Id"
+          },
+          "expected_amount": {
+            "anyOf": [
+              {
+                "type": "number",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Expected Amount"
+          },
+          "return_reference": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 160,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Return Reference"
+          },
+          "due_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Due At"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "option_id",
+          "expected_amount"
+        ],
+        "title": "CreateRemedy",
+        "description": "The one option the merchant chose. A capture holds one cumulative refund promise\n(ResolutionWorkspace rule), so refund options cannot be recorded side by side."
+      },
+      "CreatedRemedy": {
+        "properties": {
+          "option_id": {
+            "type": "string",
+            "enum": [
+              "refund_after_return",
+              "partial_refund"
+            ],
+            "title": "Option Id"
+          },
+          "promises": {
+            "items": {
+              "$ref": "#/components/schemas/PromiseView"
+            },
+            "type": "array",
+            "title": "Promises"
+          },
+          "offer_choice": {
+            "$ref": "#/components/schemas/OfferChoiceDraft"
+          }
+        },
+        "type": "object",
+        "required": [
+          "option_id",
+          "promises",
+          "offer_choice"
+        ],
+        "title": "CreatedRemedy"
       },
       "CustomerAccountCapabilities": {
         "properties": {
@@ -14280,6 +14529,25 @@
         ],
         "title": "OfferChoice"
       },
+      "OfferChoiceDraft": {
+        "properties": {
+          "promise_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Promise Id"
+          },
+          "expected_revision": {
+            "type": "integer",
+            "title": "Expected Revision"
+          }
+        },
+        "type": "object",
+        "required": [
+          "promise_id",
+          "expected_revision"
+        ],
+        "title": "OfferChoiceDraft"
+      },
       "OfferCreate": {
         "properties": {
           "choices": {
@@ -16735,6 +17003,28 @@
         ],
         "title": "PublicReturnPolicy"
       },
+      "RankedOption": {
+        "properties": {
+          "option_id": {
+            "type": "string",
+            "enum": [
+              "refund_after_return",
+              "partial_refund"
+            ],
+            "title": "Option Id"
+          },
+          "reason": {
+            "type": "string",
+            "title": "Reason"
+          }
+        },
+        "type": "object",
+        "required": [
+          "option_id",
+          "reason"
+        ],
+        "title": "RankedOption"
+      },
       "ReconciliationResponse": {
         "properties": {
           "case_id": {
@@ -17901,6 +18191,321 @@
           "amount"
         ],
         "title": "RefundTarget"
+      },
+      "RemedyFacts": {
+        "properties": {
+          "payment_linked": {
+            "type": "boolean",
+            "title": "Payment Linked"
+          },
+          "currency": {
+            "type": "string",
+            "title": "Currency",
+            "default": "USD"
+          },
+          "captured_amount": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Captured Amount"
+          },
+          "completed_refund_amount": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Completed Refund Amount"
+          },
+          "pending_refund_amount": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pending Refund Amount"
+          },
+          "refundable_amount": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Refundable Amount"
+          },
+          "payment_hold": {
+            "type": "boolean",
+            "title": "Payment Hold",
+            "default": false
+          },
+          "return_policy_enabled": {
+            "type": "boolean",
+            "title": "Return Policy Enabled"
+          },
+          "return_policy_revision": {
+            "type": "integer",
+            "title": "Return Policy Revision"
+          },
+          "restocking_fee": {
+            "type": "string",
+            "title": "Restocking Fee"
+          },
+          "return_window_days": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Return Window Days"
+          },
+          "inspection_required": {
+            "type": "boolean",
+            "title": "Inspection Required"
+          },
+          "partial_refund_percent": {
+            "type": "integer",
+            "title": "Partial Refund Percent"
+          }
+        },
+        "type": "object",
+        "required": [
+          "payment_linked",
+          "return_policy_enabled",
+          "return_policy_revision",
+          "restocking_fee",
+          "return_window_days",
+          "inspection_required",
+          "partial_refund_percent"
+        ],
+        "title": "RemedyFacts"
+      },
+      "RemedyOption": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "enum": [
+              "refund_after_return",
+              "partial_refund"
+            ],
+            "title": "Id"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "description": {
+            "type": "string",
+            "title": "Description"
+          },
+          "amount": {
+            "type": "string",
+            "title": "Amount"
+          },
+          "currency": {
+            "type": "string",
+            "title": "Currency"
+          },
+          "requires_return": {
+            "type": "boolean",
+            "title": "Requires Return"
+          },
+          "return_milestone": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "warehouse_received",
+                  "inspection_passed"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Return Milestone"
+          },
+          "reason": {
+            "type": "string",
+            "title": "Reason"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "description",
+          "amount",
+          "currency",
+          "requires_return",
+          "reason"
+        ],
+        "title": "RemedyOption"
+      },
+      "RemedyRanking": {
+        "properties": {
+          "case_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Case Id"
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "ai",
+              "code"
+            ],
+            "title": "Source"
+          },
+          "label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Label"
+          },
+          "fallback_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fallback Reason"
+          },
+          "issue": {
+            "type": "string",
+            "enum": [
+              "damaged",
+              "not_received",
+              "wrong_item",
+              "not_as_described",
+              "changed_mind",
+              "other",
+              "unknown"
+            ],
+            "title": "Issue"
+          },
+          "buyer_preference": {
+            "type": "string",
+            "enum": [
+              "full_refund",
+              "partial_refund",
+              "replacement",
+              "store_credit",
+              "keep_item",
+              "unknown"
+            ],
+            "title": "Buyer Preference"
+          },
+          "ranking": {
+            "items": {
+              "$ref": "#/components/schemas/RankedOption"
+            },
+            "type": "array",
+            "title": "Ranking"
+          },
+          "buyer_message": {
+            "type": "string",
+            "title": "Buyer Message"
+          },
+          "guard_violations": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Guard Violations"
+          },
+          "model": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model"
+          },
+          "tokens": {
+            "type": "integer",
+            "title": "Tokens",
+            "default": 0
+          },
+          "cache_hit": {
+            "type": "boolean",
+            "title": "Cache Hit",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "case_id",
+          "source",
+          "label",
+          "fallback_reason",
+          "issue",
+          "buyer_preference",
+          "ranking",
+          "buyer_message"
+        ],
+        "title": "RemedyRanking"
+      },
+      "RemedySuggestions": {
+        "properties": {
+          "case_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Case Id"
+          },
+          "facts": {
+            "$ref": "#/components/schemas/RemedyFacts"
+          },
+          "options": {
+            "items": {
+              "$ref": "#/components/schemas/RemedyOption"
+            },
+            "type": "array",
+            "title": "Options"
+          },
+          "unavailable": {
+            "items": {
+              "$ref": "#/components/schemas/Unavailable"
+            },
+            "type": "array",
+            "title": "Unavailable"
+          }
+        },
+        "type": "object",
+        "required": [
+          "case_id",
+          "facts",
+          "options",
+          "unavailable"
+        ],
+        "title": "RemedySuggestions"
       },
       "ReplacementTarget": {
         "properties": {
@@ -20165,6 +20770,30 @@
           "carrier"
         ],
         "title": "TrackingReference"
+      },
+      "Unavailable": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "refund_after_return",
+              "partial_refund",
+              "store_credit",
+              "replacement"
+            ],
+            "title": "Kind"
+          },
+          "reason": {
+            "type": "string",
+            "title": "Reason"
+          }
+        },
+        "type": "object",
+        "required": [
+          "kind",
+          "reason"
+        ],
+        "title": "Unavailable"
       },
       "UsageCall": {
         "properties": {
