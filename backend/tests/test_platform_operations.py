@@ -848,3 +848,18 @@ def test_read_authorization_uses_one_session_lookup_and_rechecks_next_request(ap
         db.execute("DELETE FROM platform_sessions")
     assert api.get("/platform/me").status_code == 401
     assert len(calls) == 2
+
+
+def test_staff_session_can_open_sdk_key_settings_without_being_signed_out(api):
+    # The settings page lists commerce keys; a 401 here sent password users to /login.
+    listing = api.get("/merchant-auth/commerce-keys")
+    assert listing.status_code == 200, listing.text
+    assert listing.json() == {"keys": [], "can_manage": False}
+    assert api.post("/merchant-auth/commerce-keys").status_code == 403
+    assert api.get("/merchant-auth/session").status_code == 200
+    assert (
+        api.get(
+            "/merchant-auth/commerce-keys", headers={"Authorization": "Bearer rweb_" + "x" * 43}
+        ).status_code
+        == 401
+    )
