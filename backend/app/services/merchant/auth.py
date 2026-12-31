@@ -186,13 +186,21 @@ class MerchantAuth:
         now = _now()
         with self.store.transaction() as db:
             row = self._find(db, token, now)
-            if not row:
-                raise StoreError(401, "Sign in to your merchant workspace")
+            if row:
+                merchant_id = row["id"]
+            else:
+                # Staff password sessions may list keys; only a recent key session manages them.
+                from app.services.merchant.identity import Identities
+
+                staff = Identities(self.store).session_in(db, token) if token else None
+                if not staff:
+                    raise StoreError(401, "Sign in to your merchant workspace")
+                merchant_id = staff["merchant"]["id"]
             keys = db.execute(
                 """SELECT id,created_at FROM merchant_api_keys
                    WHERE merchant_id=? AND scope='commerce' AND revoked_at IS NULL
                    ORDER BY created_at DESC,id DESC""",
-                (row["id"],),
+                (merchant_id,),
             ).fetchall()
             return CommerceKeys(
                 keys=[
